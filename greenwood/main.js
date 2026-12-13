@@ -82,8 +82,8 @@ const specs = {
   Deck: [2, 2, 1, 0, 3],
   Fence: [2, 0.4, 1.5, 0, 2],
 };
-const names = Object.keys(specs),
-  storage = "castleforge.greenwood.layout.v1";
+import { loadProgress, saveProgress } from "./progress.js";
+const names = Object.keys(specs);
 let yaw = 0.55,
   pitch = 0.58,
   zoom = 1,
@@ -156,7 +156,7 @@ function starter() {
     for (let z = -1; z <= 1; z++) a.push(make("Wall", x, z, 1));
   return a;
 }
-let layout = starter(),
+let layout = loadProgress(starter()),
   past = [],
   future = [],
   mode = "build",
@@ -166,19 +166,6 @@ let layout = starter(),
   sim = null;
 let saved = true,
   noticeUntil = 0;
-try {
-  const data = JSON.parse(localStorage.getItem(storage));
-  if (
-    Array.isArray(data) &&
-    data.every(
-      (p) =>
-        names.includes(p.type) && [p.x, p.z, p.r, p.y].every(Number.isFinite),
-    )
-  )
-    layout = data;
-} catch {
-  saved = false;
-}
 const placed = new T.Group(),
   grid = new T.GridHelper(18, 9, 0xfffbd6, 0xfffbd6);
 grid.position.y = 0.06;
@@ -265,11 +252,7 @@ function draw() {
     placed.add(m);
   }
   placed.updateMatrixWorld(true);
-  try {
-    localStorage.setItem(storage, JSON.stringify(layout));
-  } catch {
-    saved = false;
-  }
+  saved = saveProgress(layout);
   interfaceState();
 }
 function change(a) {
@@ -645,7 +628,7 @@ function frame(t) {
 let water;
 async function boot() {
   const [glb] = await Promise.all([
-    new GLTFLoader().loadAsync("./greenwood.glb"),
+    new GLTFLoader().loadAsync(window.greenwoodModel || "./greenwood.glb"),
     R.init(),
   ]);
   for (const child of glb.scene.children) kit[child.name] = batch(child);

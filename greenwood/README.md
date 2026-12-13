@@ -2,6 +2,12 @@
 
 This standalone sandbox uses a 9 × 9 grid, a fixed keep and six types of building pieces. The campaign and its saves stay separate.
 
+## Hosted version
+
+The Pages workflow encrypts the production bundle with the GREENWOOD_ACCESS Actions secret and publishes only the locked page. The password is required again on reload. Rotate it by replacing the secret with a randomly generated password of at least 20 characters and rerunning the Pages workflow. Old copies remain accessible with their original passwords. The source is public, so this only gates the hosted build.
+
+The game keeps the layout in local storage and a first-party backup cookie named `greenwood_layout_v1`. The cookie contains piece types, positions and rotations. It expires after a year without a save or visit. Clear both cookies and site storage to remove saved progress. There is no account sync.
+
 ## Play locally
 
 Use a recent Node.js installation with npm. On Windows, double-click **Play Greenwood.cmd**. For a manual launch, run the following from this directory.

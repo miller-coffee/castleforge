@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Greenwood Plains · Castleforge</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;display:grid;place-items:center;min-height:100svh;background:radial-gradient(ellipse at top,#347464,#112f32 85%);color:#203d38;font:16px system-ui}
+form{background:#fff5dd;border-radius:24px;padding:32px;width:min(90vw,400px);box-shadow:0 5px #c89f65,0 20px 50px #071b1c66}
+header{text-align:center;color:#94432c;font:bold 12px system-ui;letter-spacing:3px}
+svg{display:block;margin:0 auto 16px}
+h1{text-align:center;font: bold 32px Georgia;margin:8px 0 28px}
+label{font-weight:600}
+input,button{font:inherit;padding:14px;border-radius:10px;width:100%;margin-top:9px}
+input{border:1px solid #aa926a;background:#fffefa}
+button{background:#176554;color:white;border:none;font-weight:bold;cursor:pointer;margin-top:16px}
+button:disabled{opacity:.65}
+output{display:block;margin-top:14px;text-align:center;font-size:14px}
+</style>
+</head>
+<body>
+<form>
+<header><svg width="58" height="64" viewBox="0 0 58 64" aria-hidden="true">
+<path fill="#b8422d" d="M29 0 57 8 54 42 44 55 29 64 14 55 4 42 1 8Z"/>
+<path fill="#ffe8aa" d="M12 18h5v5h5v-5h5v10h4V18h5v5h5v-5h5v13h-3v15H33v-8a4 4 0 0 0-8 0v8H15V31h-3Z"/>
+</svg>CASTLEFORGE</header>
+<h1>Greenwood Plains</h1>
+<label for="pass">Game password</label>
+<input id="pass" type="password" required autocomplete="current-password" spellcheck="false">
+<button>Enter Greenwood</button>
+<output aria-live="polite">Your castle saves in this browser.</output>
+</form>
+<script type="module">
+const form=document.querySelector('form'), pass=form.querySelector('input')
+const status=form.querySelector('output'), button=form.querySelector('button')
+const bytes=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0))
+const encoder=new TextEncoder()
+form.onsubmit=async e=>{
+  e.preventDefault()
+  if(button.disabled)return
+  if(!window.crypto?.subtle || !window.DecompressionStream){
+    status.textContent='Open this page over HTTPS in a current browser.'
+    return
+  }
+  button.disabled=true
+  status.textContent='Unlocking Greenwood…'
+  try{
+    const data=bytes('__SEALED__')
+    const raw=await crypto.subtle.importKey('raw',encoder.encode(pass.value),'PBKDF2',false,['deriveKey'])
+    pass.value=''
+    const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:data.slice(0,16),iterations:600000,hash:'SHA-256'},raw,{name:'AES-GCM',length:256},false,['decrypt'])
+    const compressed=await crypto.subtle.decrypt({name:'AES-GCM',iv:data.slice(16,28)},key,data.subarray(28))
+    const stream=new Blob([compressed]).stream().pipeThrough(new DecompressionStream('gzip'))
+    const game=await new Response(stream).json()
+    window.greenwoodModel=URL.createObjectURL(new Blob([bytes(game.model)],{type:'model/gltf-binary'}))
+    document.querySelector('style').textContent=game.css
+    document.body.innerHTML=game.body
+    const url=URL.createObjectURL(new Blob([game.js],{type:'text/javascript'}))
+    try { await import(url) } finally { URL.revokeObjectURL(url) }
+  }catch(error){
+    button.disabled=false
+    status.textContent=error.name==='OperationError'?'Incorrect password. Try again.':'Could not load the game. Refresh and try again.'
+    if(!form.isConnected)document.body.textContent=status.textContent
+    pass.focus()
+  }
+}
+</script>
+</body>
+</html>

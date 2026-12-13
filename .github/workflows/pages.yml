@@ -31,9 +31,14 @@ jobs:
         working-directory: greenwood
       - run: npm run build
         working-directory: greenwood
+      - name: Encrypt Pages bundle
+        working-directory: greenwood
+        run: node seal.mjs
+        env:
+          GREENWOOD_ACCESS: ${{ secrets.GREENWOOD_ACCESS }}
       - uses: actions/upload-pages-artifact@v4
         with:
-          path: greenwood/dist
+          path: greenwood/locked
 
   deploy:
     needs: build
