@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" href="data:,">
-<title>Greenwood Plains · Castleforge</title>
+<title>Castleforge · The Greenwood Edition</title>
 <meta property="og:title" content="Castleforge · A game by Kira Miller">
-<meta property="og:description" content="Watch the 48-second trailer and enter the Greenwood Plains castle builder.">
+<meta property="og:description" content="Watch the trailer and play Kira Miller’s 50-mission Castleforge campaign.">
 <meta property="og:image" content="https://miller-coffee.github.io/castleforge/cover.jpg">
 <style>
 *{box-sizing:border-box}
@@ -46,12 +46,12 @@ output{display:block;margin-top:14px;text-align:center;font-size:14px}
 <path fill="#b8422d" d="M29 0 57 8 54 42 44 55 29 64 14 55 4 42 1 8Z"/>
 <path fill="#ffe8aa" d="M12 18h5v5h5v-5h5v10h4V18h5v5h5v-5h5v13h-3v15H33v-8a4 4 0 0 0-8 0v8H15V31h-3Z"/>
 </svg>CASTLEFORGE</header>
-<h1>Greenwood Plains</h1>
+<h1>The Greenwood Edition</h1>
 <p class="access"><strong>Need a password?</strong>Pay Kira $1 to get the game password, then enter it below.</p>
 <label for="pass">Game password</label>
 <input id="pass" type="password" required autocomplete="current-password" spellcheck="false">
-<button>Enter Greenwood</button>
-<output aria-live="polite">Your castle saves in this browser.</output>
+<button>Play Castleforge</button>
+<output aria-live="polite">50 campaign missions and a 3D castle builder</output>
 </form>
 </main>
 <script type="module">
@@ -67,7 +67,7 @@ form.onsubmit=async e=>{
     return
   }
   button.disabled=true
-  status.textContent='Unlocking Greenwood…'
+  status.textContent='Opening Castleforge…'
   try{
     const data=bytes('__SEALED__')
     const raw=await crypto.subtle.importKey('raw',encoder.encode(pass.value),'PBKDF2',false,['deriveKey'])
@@ -75,12 +75,12 @@ form.onsubmit=async e=>{
     const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:data.slice(0,16),iterations:600000,hash:'SHA-256'},raw,{name:'AES-GCM',length:256},false,['decrypt'])
     const compressed=await crypto.subtle.decrypt({name:'AES-GCM',iv:data.slice(16,28)},key,data.subarray(28))
     const stream=new Blob([compressed]).stream().pipeThrough(new DecompressionStream('gzip'))
-    const game=await new Response(stream).json()
-    window.greenwoodModel=URL.createObjectURL(new Blob([bytes(game.model)],{type:'model/gltf-binary'}))
-    document.querySelector('style').textContent=game.css
-    document.body.innerHTML=game.body
-    const url=URL.createObjectURL(new Blob([game.js],{type:'text/javascript'}))
-    try { await import(url) } finally { URL.revokeObjectURL(url) }
+    const html=await new Response(stream).text()
+    document.querySelector('video').pause()
+    // Load the authenticated, self-contained game on the same save origin.
+    document.open()
+    document.write(html)
+    document.close()
   }catch(error){
     button.disabled=false
     status.textContent=error.name==='OperationError'?'Incorrect password. Try again.':'Could not load the game. Refresh and try again.'

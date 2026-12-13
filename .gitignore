@@ -1,6 +1,8 @@
 node_modules/
 dist/
 greenwood/locked/
+/Castleforge-Greenwood.html
+/Castleforge-Greenwood.zip
 .env
 .env.*
 !.env.example

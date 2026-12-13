@@ -27,11 +27,7 @@ jobs:
           node-version: 22
           cache: npm
           cache-dependency-path: greenwood/package-lock.json
-      - run: npm ci
-        working-directory: greenwood
-      - run: npm run build
-        working-directory: greenwood
-      - name: Encrypt Pages bundle
+      - name: Verify encrypted campaign and assemble Pages site
         working-directory: greenwood
         run: node seal.mjs
         env:
