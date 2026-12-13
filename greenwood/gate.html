@@ -5,10 +5,21 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" href="data:,">
 <title>Greenwood Plains · Castleforge</title>
+<meta property="og:title" content="Castleforge · A game by Kira Miller">
+<meta property="og:description" content="Watch the 48-second trailer and enter the Greenwood Plains castle builder.">
+<meta property="og:image" content="https://miller-coffee.github.io/castleforge/cover.jpg">
 <style>
 *{box-sizing:border-box}
 body{margin:0;display:grid;place-items:center;min-height:100svh;background:radial-gradient(ellipse at top,#347464,#112f32 85%);color:#203d38;font:16px system-ui}
-form{background:#fff5dd;border-radius:24px;padding:32px;width:min(90vw,400px);box-shadow:0 5px #c89f65,0 20px 50px #071b1c66}
+main{width:min(94vw,1280px);display:grid;grid-template-columns:minmax(0,1fr) minmax(330px,380px);align-items:center;gap:clamp(24px,4vw,60px);margin:32px auto}
+section{color:#fff5dd}
+section h2{font:bold clamp(30px,4vw,54px) Georgia;margin:0 0 8px}
+section p{margin:0 0 20px;color:#ffe1a0;font-weight:600}
+video{display:block;width:100%;aspect-ratio:16/9;background:#0b2726;border:1px solid #ecc783;border-radius:16px;box-shadow:0 15px 40px #071b1c66}
+footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;margin-top:14px;font-size:15px}
+a{color:#ffe1a0;text-underline-offset:4px}
+form{background:#fff5dd;border-radius:24px;padding:32px;box-shadow:0 5px #c89f65,0 20px 50px #071b1c66}
+@media(max-width:840px){main{grid-template-columns:1fr;width:min(92vw,620px)}form{padding:22px}svg{height:46px}}
 header{text-align:center;color:#94432c;font:bold 12px system-ui;letter-spacing:3px}
 svg{display:block;margin:0 auto 16px}
 h1{text-align:center;font: bold 32px Georgia;margin:8px 0 20px}
@@ -23,6 +34,13 @@ output{display:block;margin-top:14px;text-align:center;font-size:14px}
 </style>
 </head>
 <body>
+<main>
+<section id="trailer" aria-labelledby="trailer-title">
+<h2 id="trailer-title">Castleforge</h2>
+<p>A game by Kira Miller</p>
+<video controls playsinline preload="metadata" poster="cover.jpg" src="trailer.mp4" aria-label="Castleforge gameplay trailer"></video>
+<footer><span>Game trailer · 48 seconds</span><a href="trailer.mp4">Open full video ↗</a></footer>
+</section>
 <form>
 <header><svg width="58" height="64" viewBox="0 0 58 64" aria-hidden="true">
 <path fill="#b8422d" d="M29 0 57 8 54 42 44 55 29 64 14 55 4 42 1 8Z"/>
@@ -35,6 +53,7 @@ output{display:block;margin-top:14px;text-align:center;font-size:14px}
 <button>Enter Greenwood</button>
 <output aria-live="polite">Your castle saves in this browser.</output>
 </form>
+</main>
 <script type="module">
 const form=document.querySelector('form'), pass=form.querySelector('input')
 const status=form.querySelector('output'), button=form.querySelector('button')

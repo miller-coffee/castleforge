@@ -1,4 +1,4 @@
-import {readFileSync, mkdirSync, writeFileSync} from 'node:fs'
+import {readFileSync, mkdirSync, writeFileSync, copyFileSync} from 'node:fs'
 import {randomBytes, pbkdf2Sync, createCipheriv} from 'node:crypto'
 import {gzipSync} from 'node:zlib'
 
@@ -21,4 +21,5 @@ const cipher = createCipheriv('aes-256-gcm',key,iv)
 const sealed = Buffer.concat([salt,iv,cipher.update(payload),cipher.final(),cipher.getAuthTag()])
 // Only this directory is published. Fail if it already exists or contains other files.
 mkdirSync('locked')
+for (const file of ['trailer.mp4', 'cover.jpg']) copyFileSync(file, 'locked/' + file)
 writeFileSync('locked/index.html',readFileSync('gate.html','utf8').replace('__SEALED__',sealed.toString('base64')))
