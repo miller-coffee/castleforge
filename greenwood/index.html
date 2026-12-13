@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,maximum-scale=1"
+    />
+    <link rel="icon" href="data:," />
+    <title>Greenwood Plains · Castleforge</title>
+  </head>
+  <body>
+    <canvas
+      id="world"
+      aria-label="Greenwood Plains castle building grid"
+    ></canvas>
+    <header class="panel">
+      <div class="crest"><i data-lucide="castle"></i></div>
+      <div>
+        <small>CASTLEFORGE</small>
+        <h1>Greenwood Plains</h1>
+      </div>
+    </header>
+    <aside class="panel">
+      <span title="Stone remaining"
+        ><b class="stone"></b><strong id="stone"></strong></span
+      ><span title="Timber remaining"
+        ><b class="log"></b><strong id="wood"></strong></span
+      ><button title="Sound" id="sound"></button
+      ><button title="Builder guide" id="help">
+        <i data-lucide="circle-help"></i>
+      </button>
+    </aside>
+    <nav class="panel" id="tools">
+      <button title="Build (B)" id="build"><i data-lucide="hammer"></i></button>
+      <button title="Remove (X)" id="erase">
+        <i data-lucide="eraser"></i>
+      </button>
+      <button title="Rotate piece (R)" id="rotate">
+        <i data-lucide="rotate-cw"></i>
+      </button>
+      <hr />
+      <button title="Undo (Ctrl Z)" id="undo">
+        <i data-lucide="undo-2"></i>
+      </button>
+      <button title="Redo (Ctrl Y)" id="redo">
+        <i data-lucide="redo-2"></i>
+      </button>
+      <button title="Layouts" id="layouts">
+        <i data-lucide="layout-grid"></i>
+      </button>
+    </nav>
+    <nav class="panel" id="camera">
+      <button title="Zoom in" id="plus"><i data-lucide="plus"></i></button>
+      <button title="Zoom out" id="minus"><i data-lucide="minus"></i></button>
+      <hr />
+      <button title="Orbit left (Q)" id="left">
+        <i data-lucide="rotate-ccw"></i>
+      </button>
+      <button title="Orbit right (E)" id="right">
+        <i data-lucide="rotate-cw"></i>
+      </button>
+      <button title="Reset camera" id="home">
+        <i data-lucide="focus"></i>
+      </button>
+      <button title="Toggle grid (G)" id="grid">
+        <i data-lucide="grid-3x3"></i>
+      </button>
+    </nav>
+    <footer>
+      <output id="hint"></output>
+      <div class="panel" id="tray">
+        <div id="parts"></div>
+        <button id="shake" hidden>Shake ground</button
+        ><button id="test"></button>
+      </div>
+    </footer>
+    <dialog>
+      <h2></h2>
+      <section></section>
+      <button id="close">Back to build</button>
+    </dialog>
+    <div id="loading">Raising Greenwood…</div>
+    <script type="module" src="./main.js"></script>
+  </body>
+</html>

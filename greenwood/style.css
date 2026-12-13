@@ -1,0 +1,406 @@
+@import "@fontsource/fraunces/latin-700.css";
+@import "@fontsource/nunito-sans/latin-800.css";
+* {
+  box-sizing: border-box;
+}
+:root {
+  --ink: #233f40;
+  --paper: #fff6df;
+  --green: #186756;
+  --gold: #ffc454;
+}
+body {
+  margin: 0;
+  overflow: hidden;
+  font:
+    800 15px "Nunito Sans",
+    sans-serif;
+  color: var(--ink);
+  background: #a2d6ed;
+  user-select: none;
+}
+#world,
+#loading {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+}
+#loading {
+  background: #173e40;
+  color: var(--paper);
+  display: grid;
+  place-items: center;
+  font: 700 26px Fraunces;
+}
+.panel,
+dialog {
+  background: var(--paper);
+  border: 2px solid #fffcee;
+  box-shadow:
+    0 3px 0 #b49465,
+    0 6px 18px #212e3440;
+  border-radius: 18px;
+  display: flex;
+  align-items: center;
+  padding: 6px;
+  gap: 4px;
+}
+header,
+aside,
+nav,
+footer {
+  position: fixed;
+}
+header {
+  left: 22px;
+  top: 20px;
+  padding: 9px 20px 9px 10px !important;
+  gap: 11px !important;
+}
+.crest {
+  display: grid;
+  place-items: center;
+  width: 45px;
+  height: 51px;
+  color: #fff2b8;
+  background: #b7422c;
+  clip-path: polygon(
+    50% 0,
+    100% 10%,
+    96% 67%,
+    80% 85%,
+    50% 100%,
+    20% 85%,
+    4% 67%,
+    0 10%
+  );
+}
+.crest svg {
+  width: 28px;
+  height: 28px;
+}
+h1,
+h2 {
+  margin: 0;
+  font: 700 23px/1.12 Fraunces;
+  letter-spacing: -0.6px;
+}
+small {
+  font-size: 10px;
+  letter-spacing: 2.4px;
+  color: #97542d;
+}
+aside {
+  top: 22px;
+  right: 22px;
+}
+aside span {
+  display: flex;
+  gap: 8px;
+  padding: 0 13px;
+  align-items: center;
+  font-size: 18px;
+  border-right: 1px solid #dccda9;
+}
+.stone,
+.log {
+  width: 26px;
+  height: 24px;
+  display: inline-block;
+  background: linear-gradient(
+    145deg,
+    #d6dad6 36%,
+    #97a6a9 37% 67%,
+    #6a7982 68%
+  );
+  clip-path: polygon(0 66%, 21% 12%, 66% 5%, 100% 47%, 90% 95%, 25% 100%);
+}
+.log {
+  height: 16px;
+  background: linear-gradient(#c57c40 50%, #934b2f 50%);
+  transform: rotate(-32deg);
+  border-radius: 9px;
+}
+.log:before {
+  content: "";
+  display: block;
+  width: 12px;
+  height: 16px;
+  border-radius: 50%;
+  background: #d38a40;
+  box-shadow: inset 0 0 0 3px #f4c478;
+}
+button {
+  border: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font: inherit;
+  color: inherit;
+  background: transparent;
+  border-radius: 12px;
+  padding: 0;
+  width: 44px;
+  height: 44px;
+  gap: 5px;
+}
+button:hover {
+  background: #eedebc;
+}
+button:disabled {
+  opacity: 0.34;
+  cursor: default;
+}
+button.active,
+#close,
+#test {
+  background: var(--green);
+  color: white;
+}
+button.active {
+  box-shadow: inset 0 -3px #0002;
+}
+button svg {
+  width: 22px;
+  height: 22px;
+  stroke-width: 2.35;
+}
+nav {
+  flex-direction: column;
+  top: 48%;
+  transform: translateY(-50%);
+}
+hr {
+  margin: 2px;
+  width: 75%;
+  border: 0;
+  border-top: 1px solid #ddccaa;
+}
+#tools {
+  left: 22px;
+}
+#camera {
+  right: 22px;
+}
+footer {
+  bottom: 23px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+}
+#hint {
+  padding: 7px 16px;
+  background: #172e30e8;
+  color: #fff6db;
+  border-radius: 32px;
+  font-size: 13px;
+  text-align: center;
+  white-space: nowrap;
+  box-shadow: 0 2px 6px #0002;
+}
+#tray {
+  padding: 9px;
+  gap: 12px;
+}
+#parts {
+  display: flex;
+  gap: 6px;
+}
+#parts button {
+  width: 85px;
+  height: 86px;
+  flex-direction: column;
+  gap: 0;
+  background: #eddfbe;
+  border: 2px solid transparent;
+  font-size: 14px;
+  position: relative;
+}
+#parts button:hover {
+  background: #f6e7c7;
+}
+#parts .chosen {
+  background: #ffe08b;
+  border-color: #c68121;
+  box-shadow: inset 0 0 0 2px #fff2bb;
+}
+#parts img {
+  height: 59px;
+  width: 100%;
+  object-fit: contain;
+  pointer-events: none;
+}
+#test {
+  height: 84px;
+  width: 125px;
+  flex-direction: column;
+  box-shadow: inset 0 -4px #0d4b3f;
+  font-size: 16px;
+}
+#test svg {
+  fill: var(--gold);
+  stroke: var(--gold);
+  width: 26px;
+  height: 26px;
+}
+#test:hover,
+#close:hover {
+  background: #237a65;
+}
+[hidden] {
+  display: none !important;
+}
+#shake {
+  width: 145px;
+  padding: 12px;
+  background: #ffc459;
+  height: 54px;
+  box-shadow: inset 0 -4px #d98c32;
+}
+#shake:hover {
+  background: #ffd47b;
+}
+#shake:not([hidden]) + #test {
+  width: 110px;
+  height: 54px;
+  flex-direction: row;
+}
+dialog:not([open]) {
+  display: none;
+}
+dialog {
+  flex-direction: column;
+  width: min(92vw, 430px);
+  padding: 26px;
+}
+dialog::backdrop {
+  background: #142e3580;
+}
+section {
+  width: 100%;
+  line-height: 1.6;
+  margin: 12px 0;
+}
+section button,
+#close {
+  width: 100%;
+  margin: 6px 0;
+  background: #ebdcba;
+}
+@media (max-width: 780px), (max-height: 620px) {
+  header {
+    top: 8px;
+    left: 8px;
+    padding: 5px 9px !important;
+    gap: 5px !important;
+  }
+  h1 {
+    font-size: 16px;
+  }
+  small {
+    font-size: 8px;
+  }
+  .crest {
+    width: 30px;
+    height: 36px;
+  }
+  .crest svg {
+    width: 19px;
+  }
+  aside {
+    right: 8px;
+    top: 8px;
+  }
+  aside span {
+    font-size: 14px;
+    gap: 4px;
+    padding: 0 5px;
+  }
+  aside b {
+    zoom: 0.7;
+  }
+  nav.panel,
+  aside.panel {
+    padding: 3px;
+    gap: 1px;
+  }
+  button {
+    width: 35px;
+    height: 35px;
+  }
+  button svg {
+    width: 18px;
+  }
+  #tools {
+    left: 8px;
+  }
+  #camera {
+    right: 8px;
+  }
+  footer {
+    bottom: 9px;
+    gap: 6px;
+  }
+  #tray {
+    padding: 4px;
+    gap: 4px;
+  }
+  #parts {
+    gap: 2px;
+  }
+  #parts button {
+    width: min(12.6vw, 70px);
+    font-size: 11px;
+    height: 64px;
+  }
+  #parts img {
+    height: 40px;
+  }
+  #test {
+    width: min(16vw, 90px);
+    font-size: 12px;
+    height: 64px;
+  }
+  #test svg {
+    height: 19px;
+  }
+  #hint {
+    font-size: 11px;
+    white-space: normal;
+    width: max-content;
+    max-width: 94vw;
+  }
+}
+@media (max-width: 480px) {
+  .crest {
+    display: none;
+  }
+  header h1 {
+    font-size: 14px;
+  }
+  aside span {
+    padding: 0 3px;
+  }
+  #parts button {
+    font-size: 10px;
+  }
+}
+@media (max-height: 460px) {
+  nav.panel {
+    flex-direction: row;
+    top: 65px;
+    transform: none;
+  }
+  hr {
+    display: none;
+  }
+  nav button {
+    width: 30px;
+    height: 31px;
+  }
+}
