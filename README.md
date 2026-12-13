@@ -6,6 +6,8 @@ Build a fortress, manage a kingdom and lead a 50-mission campaign from Greenwood
 
 ## Play Greenwood Plains in 3D
 
+**[Play in your browser](https://miller-coffee.github.io/castleforge/)** · Your castle saves in this browser on this device.
+
 [Greenwood Plains](greenwood/README.md) is a separate playable castle builder using Three.js, Blender and Rapier. Edit a starter castle, stack pieces and shake the ground to see how the design holds up.
 
 ![Greenwood Plains castle builder](greenwood/preview.jpg)
