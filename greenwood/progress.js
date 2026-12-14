@@ -13,10 +13,20 @@ function valid(layout) {
 
 // Each grid coordinate, rotation and base height fits in one digit.
 // A leading v distinguishes an intentionally empty meadow from a missing save.
-function pack(layout) {
+export function pack(layout) {
   return "v" + layout.map(p =>
     [types.indexOf(p.type), p.x + 4, p.z + 4, p.r, p.y].join("")
   ).join("");
+}
+
+export function unpack(data){
+  if(!/^v(?:[0-9]{5}){0,150}$/.test(data))return null
+  const layout=[]
+  for(let i=1;i<data.length;i+=5){
+    const [type,x,z,r,y]=[...data.slice(i,i+5)].map(Number)
+    layout.push({type:types[type],x:x-4,z:z-4,r,y})
+  }
+  return valid(layout)?layout:null
 }
 
 function cookie() {
@@ -31,13 +41,7 @@ export function loadProgress(fallback) {
   } catch { /* Storage disabled or damaged. Try the independent backup. */ }
   try {
     const data = cookie();
-    if (!/^v(?:[0-9]{5}){0,150}$/.test(data)) return fallback;
-    const layout = [];
-    for (let i = 1; i < data.length; i += 5) {
-      const [type,x,z,r,y] = [...data.slice(i,i+5)].map(Number);
-      layout.push({type: types[type], x: x-4, z: z-4, r, y});
-    }
-    if (valid(layout)) return layout;
+    return unpack(data)??fallback
   } catch { /* Cookies may also be disabled. */ }
   return fallback;
 }

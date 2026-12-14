@@ -50,6 +50,7 @@ const canvas = $("world"),
 const scene = new T.Scene(),
   camera = new T.OrthographicCamera(-1, 1, 1, -1, 0.1, 190);
 renderer.shadowMap.enabled = true;
+renderer.shadowMap.autoUpdate = false;
 renderer.shadowMap.type = T.PCFShadowMap;
 scene.background = new T.Color(0xa6dce9);
 scene.fog = new T.FogExp2(0xb7deeb, 0.014);
@@ -82,11 +83,21 @@ const specs = {
   Deck: [2, 2, 1, 0, 3],
   Fence: [2, 0.4, 1.5, 0, 2],
 };
-import { loadProgress, saveProgress } from "./progress.js";
+import { loadProgress, saveProgress,pack,unpack } from "./progress.js";
+import { grounds } from "./grounds.js"
+const styles=['stone','brick','slate','marble','basalt']
+let finishIndex=0,estate=0
+try{
+ const [a,b]=JSON.parse(localStorage.getItem('cf.studio'))
+ if(styles[a]&&Number.isInteger(a))finishIndex=a
+ if([0,1,2,3].includes(b))estate=b
+}catch{}
+const park=grounds(scene)
 const names = Object.keys(specs);
 let yaw = 0.55,
   pitch = 0.58,
   zoom = 1,
+  targetZoom = 1,
   focus = new T.Vector3(0, 1.25, 0);
 function view() {
   const ratio = innerWidth / innerHeight;
@@ -182,7 +193,14 @@ const marker = new T.Mesh(
 );
 marker.visible = false;
 scene.add(marker);
+let creative=false;
+$("creative").onclick=()=>{
+  creative=!creative;
+  interfaceState();
+  say(creative?"Creative mode · unlimited materials":"Standard materials restored");
+}
 function budget() {
+  if(creative)return [Infinity,Infinity];
   let stone = 200,
     wood = 100;
   for (const p of layout) {
@@ -222,10 +240,13 @@ function interfaceState() {
   hidePreview();
   $("parts").hidden = !!sim;
   $("shake").hidden = !sim;
+  $("replay").hidden = !sim;
   $("shake").disabled = false;
   const [s, w] = budget();
-  $("stone").textContent = s;
-  $("wood").textContent = w;
+  $("stone").textContent = creative?"∞":s;
+  $("wood").textContent = creative?"∞":w;
+  $("creative").classList.toggle("active",creative);
+  $("creative").setAttribute("aria-pressed",String(creative));
   $("build").classList.toggle("active", mode === "build");
   $("erase").classList.toggle("active", mode === "erase");
   grid.visible = showGrid && !sim;
@@ -242,11 +263,27 @@ function interfaceState() {
   refreshIcons();
   hint();
 }
+import {part as castlePart,finish as stoneFinish} from './architecture.js';
+// Saved layouts use whole layers. Convert to world height at the scene boundary.
+const rise = 1.35;
+function masonry(wall, exposed=true, foot=true, variant=0) {
+  const mesh = new T.Mesh(castlePart(styles[finishIndex],wall && exposed,foot,variant),stoneFinish);
+  mesh.scale.set(2,rise * (wall ? (exposed ? 2/1.2615 : 2) : 1),wall ? 1 : 2);
+  mesh.castShadow = mesh.receiveShadow = true;
+  return mesh;
+}
 function draw() {
+  park(estate)
+  try{localStorage.setItem('cf.studio',JSON.stringify([finishIndex,estate]))}catch{}
+  renderer.shadowMap.needsUpdate = true;
   placed.clear();
   for (const p of layout) {
-    const m = kit[p.type].clone();
-    m.position.set(p.x * 2, p.y, p.z * 2);
+    const wall = p.type === 'Wall';
+    const variant = Math.abs(p.x + p.z) % 4;
+    const m = wall || p.type === 'Block'
+      ? masonry(wall,!layout.some(q => q.x === p.x && q.z === p.z && q.y === p.y + (wall ? 2 : 1)),p.y === 0,variant === 3 ? 2 : variant === 1 ? 1 : 0)
+      : kit[p.type].clone();
+    m.position.set(p.x * 2, p.y * rise, p.z * 2);
     m.rotation.y = (p.r * Math.PI) / 2;
     m.userData.p = p;
     placed.add(m);
@@ -328,6 +365,7 @@ function aim(e) {
   if (Math.abs(x) <= 1 && Math.abs(z) <= 1) error = "The keep needs this space";
   else if (top && ["Tower", "Fence", "Gate"].includes(top.type))
     error = "Choose a flat support";
+  else if (layout.length >= 150) error = "All 150 building spaces are in use";
   else if (y + h > 10) error = "Height limit reached";
   else if (s < cost || w < timber) error = "Not enough materials";
   return { p: make(part, x, z, rot, y), valid: !error, error };
@@ -344,14 +382,14 @@ function preview(a) {
     [w, d, h] = specs[type];
   if (mode === "build" && a.valid) {
     const g = ghosts[type];
-    g.position.set(x * 2, y, z * 2);
+    g.position.set(x * 2, y * rise, z * 2);
     g.rotation.y = (r * Math.PI) / 2;
     g.visible = true;
     marker.visible = false;
     return;
   }
-  marker.scale.set(w + 0.04, h + 0.04, d + 0.04);
-  marker.position.set(x * 2, y + h / 2, z * 2);
+  marker.scale.set(w + 0.04, h * rise + 0.04, d + 0.04);
+  marker.position.set(x * 2, (y + h / 2) * rise, z * 2);
   marker.rotation.y = (r * Math.PI) / 2;
   marker.material.color.set(mode === "erase" || !a.valid ? 0xff4931 : 0xfaffb3);
 }
@@ -435,17 +473,18 @@ canvas.onpointerup = (e) => {
 canvas.onlostpointercapture = () => (drag = null);
 canvas.onpointerleave = hidePreview;
 function magnify(n) {
-  zoom = T.MathUtils.clamp(zoom * n, 0.52, 2.9);
-  view();
+  targetZoom = T.MathUtils.clamp(targetZoom * n, 0.52, 2.9);
+  hidePreview();
 }
 canvas.onwheel = (e) => {
   e.preventDefault();
-  magnify(Math.exp(-e.deltaY * 0.001));
+  const pixels = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? innerHeight : 1);
+  magnify(Math.exp(-T.MathUtils.clamp(pixels, -300, 300) * 0.001));
 };
 $("home").onclick = () => {
   yaw = 0.55;
   pitch = 0.58;
-  zoom = 1;
+  targetZoom = 1;
   focus.set(0, 1.25, 0);
   view();
 };
@@ -502,9 +541,42 @@ $("help").onclick = () =>
   );
 $("layouts").onclick = () => {
   pop(
-    "Choose a layout",
-    'The keep stays in place. Undo restores your last design.<button id="starter">Starter castle</button><button id="empty">Clear to keep</button>',
+    "Castle designer",
+    `<div id="studio"><label>Wall finish <select id="finish">${styles.map((s,i)=>'<option value="'+i+'">'+s+'</option>').join('')}</select></label>
+    <label>Grounds <select id="estate"><option>Meadow</option><option>Rose gardens</option><option>Moat & bridges</option><option>Royal estate</option></select></label>
+    <b>Challenge a friend</b>Send this code to a friend and see whose castle stays standing after a shake.
+    <textarea id="plan" maxlength="760" aria-label="Castle code"></textarea>
+    <div><button id="copyPlan">Copy code</button><button id="applyPlan">Load code</button></div>
+    <small id="report">Undo restores the previous pieces.</small>
+    <div><button id="starter">Starter castle</button><button id="empty">Clear to keep</button></div></div>`,
   );
+  const update=()=>{
+    $('finish').selectedIndex=finishIndex;$('estate').selectedIndex=estate
+    $('plan').value='CF1-'+finishIndex+estate+pack(layout)
+  }
+  update()
+  $('finish').onchange=$('estate').onchange=()=>{
+    finishIndex=$('finish').selectedIndex;estate=$('estate').selectedIndex;draw();update()
+  }
+  $('copyPlan').onclick=async()=>{
+    update();$('plan').select()
+    try{await navigator.clipboard.writeText($('plan').value);$('report').textContent='Code copied'}
+    catch{$('report').textContent='Use Copy on the selected code.'}
+  }
+  $('applyPlan').onclick=()=>{
+    const match=/^CF1-([0-4])([0-3])(v\d*)$/.exec($('plan').value.trim())
+    const pieces=match&&unpack(match[3])
+    const occupied=new Set()
+    if(!pieces||pieces.some(p=>{
+      if((Math.abs(p.x)<=1&&Math.abs(p.z)<=1)||p.y+specs[p.type][2]>10)return true
+      for(let y=p.y;y<p.y+specs[p.type][2];y++){
+        const key=[p.x,p.z,y].join()
+        if(occupied.has(key))return true
+        occupied.add(key)
+      }
+    })){ $('report').textContent='Invalid or overlapping castle code.';return }
+    finishIndex=+match[1];estate=+match[2];creative=true;change(pieces);dialog.close()
+  }
   for (const id of ["starter", "empty"])
     $(id).onclick = () => {
       change(id === "starter" ? starter() : []);
@@ -543,10 +615,10 @@ function gravity() {
   );
   const pieces = placed.children.map((obj) => {
     const { type, x, y, z } = obj.userData.p,
-      [w, d, h] = specs[type];
+      [w, d, layers] = specs[type], h = layers * rise;
     const body = world.createRigidBody(
       R.RigidBodyDesc.dynamic()
-        .setTranslation(x * 2, y + h / 2, z * 2)
+        .setTranslation(x * 2, y * rise + h / 2, z * 2)
         .setRotation(obj.quaternion),
     );
     const collider =
@@ -584,6 +656,7 @@ function step() {
   sim.world.step();
 }
 $("test").onclick = () => {
+  footage=[];cursor=-1;$('replay').textContent='Replay'
   noticeUntil = 0;
   marker.visible = false;
   if (sim) {
@@ -600,8 +673,27 @@ $("test").onclick = () => {
 let last = 0,
   acc = 0;
 const offset = new T.Vector3();
+let footage=[],cursor=-1
+$('replay').onclick=()=>{
+  if(!sim||footage.length<2)return
+  cursor=cursor<0?0:-1
+  $('replay').textContent=cursor<0?'Replay':'Live'
+  $('shake').disabled=cursor>=0||!!sim.shaking
+}
 function frame(t) {
-  if (sim) {
+  if (zoom !== targetZoom) {
+    zoom = T.MathUtils.damp(zoom, targetZoom, 16, Math.min(.05,(t-last)/1000));
+    if (Math.abs(zoom-targetZoom) < .001) zoom = targetZoom;
+    view();
+  }
+  if(sim&&cursor>=0){
+    const pose=footage[Math.floor(cursor)]
+    sim.pieces.forEach(({obj},i)=>{obj.position.fromArray(pose,7*i);obj.quaternion.fromArray(pose,7*i+3)})
+    renderer.shadowMap.needsUpdate=true
+    cursor+=Math.min(.1,(t-last)/1000)*12
+    if(cursor>=footage.length)$('replay').click()
+  }else if (sim) {
+    renderer.shadowMap.needsUpdate = true;
     acc += Math.min((t - last) / 1000, 0.1);
     while (acc >= 1 / 60) {
       step();
@@ -621,6 +713,12 @@ function frame(t) {
       }
     }
   }
+  if(sim&&cursor<0&&t-(sim.sample||0)>32){
+    sim.sample=t
+    const pose=new Float32Array(sim.pieces.length*7)
+    sim.pieces.forEach(({obj},i)=>{obj.position.toArray(pose,7*i);obj.quaternion.toArray(pose,7*i+3)})
+    footage.push(pose);if(footage.length>360)footage.shift()
+  }
   last = t;
   water(t, camera);
   renderer.render(scene, camera);
@@ -632,6 +730,10 @@ async function boot() {
     R.init(),
   ]);
   for (const child of glb.scene.children) kit[child.name] = batch(child);
+  kit.Wall = masonry(true,true,true,1);
+  kit.Block = masonry(false);
+  for (const name of names) if (name !== 'Wall' && name !== 'Block') kit[name].scale.y *= rise;
+  kit.Keep.scale.y *= 1.15;
   const previewMat = new T.MeshBasicMaterial({
     color: 0xfff6ad,
     transparent: true,

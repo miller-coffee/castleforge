@@ -404,3 +404,10 @@ section button,
     height: 31px;
   }
 }
+#creative{font-size:25px;font-weight:bold}
+#studio{display:grid;gap:10px;text-align:left}
+#studio label,#studio div{display:flex;align-items:center;justify-content:space-between;gap:4px}
+#studio select,#studio textarea{border:1px solid #b39865;background:#fffae9;color:#234838;border-radius:8px;padding:8px;max-width:100%}
+#studio textarea{width:100%;box-sizing:border-box;resize:none}
+#studio button{font-size:13px;flex:1;margin:0;padding:9px 4px}
+dialog{max-height:92dvh;overflow:auto}

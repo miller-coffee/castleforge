@@ -8,7 +8,9 @@ Build a fortress, manage a kingdom and lead a 50-mission campaign from Greenwood
 
 **[Play in your browser](https://miller-coffee.github.io/castleforge/)** · Watch the trailer for free. Enter the game password to start or resume the 50-mission campaign, browse the campaign book or open the 3D builder. Progress saves in this browser on this device.
 
-[Greenwood Plains](greenwood/README.md) is a separate playable castle builder using Three.js, Blender and Rapier. Edit a starter castle, stack pieces and shake the ground to see how the design holds up.
+Choose **The Lost Kingdom** from the main menu to play Royal Tycoon, follow treasure clues and answer the dragon’s song. Visit **My kingdom** to follow named villagers or enter the palace. The trailer and title screen feature *The Royal March*. The campaign features *The King's March*.
+
+[Greenwood Plains](greenwood/README.md) is a separate playable castle builder using Three.js, Blender and Rapier. Customize the grounds, share a castle code and watch a physics replay.
 
 ![Greenwood Plains castle builder](greenwood/preview.jpg)
 

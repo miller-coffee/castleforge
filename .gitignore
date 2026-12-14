@@ -3,6 +3,14 @@ dist/
 greenwood/locked/
 /Castleforge-Greenwood.html
 /Castleforge-Greenwood.zip
+/edition/
+/Castleforge-Lost-Kingdom.html
+/Castleforge-Player.html
+/Castleforge-*.mp4
+/Castleforge-Watch-Offline.zip
+/Castleforge-Cover.jpg
+/Castleforge-Sales-Card.jpg
+/*.mp3
 .env
 .env.*
 !.env.example
