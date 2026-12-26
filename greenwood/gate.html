@@ -46,7 +46,7 @@ output{display:block;margin-top:14px;text-align:center;font-size:14px}
 <path fill="#b8422d" d="M29 0 57 8 54 42 44 55 29 64 14 55 4 42 1 8Z"/>
 <path fill="#ffe8aa" d="M12 18h5v5h5v-5h5v10h4V18h5v5h5v-5h5v13h-3v15H33v-8a4 4 0 0 0-8 0v8H15V31h-3Z"/>
 </svg>CASTLEFORGE</header>
-<h1>The Greenwood Edition</h1>
+<h1>The Long Road</h1>
 <p class="access"><strong>Need a password?</strong>Pay Kira $1 to get the game password, then enter it below.</p>
 <label for="pass">Game password</label>
 <input id="pass" type="password" required autocomplete="current-password" spellcheck="false">
@@ -94,10 +94,15 @@ form.onsubmit=async e=>{
     const stream=new Blob([compressed]).stream().pipeThrough(new DecompressionStream('gzip'))
     const html=await new Response(stream).text()
     document.querySelector('video').pause()
-    // Load the authenticated, self-contained game on the same save origin.
-    document.open()
-    document.write(html)
-    document.close()
+    // Keep in-game reloads inside the unlocked document. Refreshing the site locks it again.
+    const gameFrame=document.createElement('iframe')
+    gameFrame.title='Castleforge · The Long Road'
+    gameFrame.allow='fullscreen; autoplay'
+    gameFrame.style.cssText='display:block;position:fixed;inset:0;width:100%;height:100%;border:none'
+    gameFrame.srcdoc=html
+    document.body.replaceChildren(gameFrame)
+    document.body.style.overflow='hidden'
+    gameFrame.focus()
   }catch(error){
     button.disabled=false
     status.textContent=error.name==='OperationError'?'Incorrect password. Try again.':'Could not load the game. Refresh and try again.'

@@ -4,9 +4,9 @@ This standalone sandbox uses a 9 × 9 grid, a fixed keep and six types of buildi
 
 ## Hosted version
 
-The full game is packaged locally with `node seal.mjs --pack` using GREENWOOD_ACCESS. The Pages workflow checks the encrypted campaign.bin against the matching Actions secret before publishing the locked page and public trailer. Changing the password requires repackaging the game and updating the secret. Older copies retain their original passwords. The standalone builder and the original reference game are public.
+The full game is packaged locally with `node seal.mjs --pack` using GREENWOOD_ACCESS. For The Long Road, run `node seal.mjs --pack ../edition/Castleforge-Saga.html` from this directory with the private release file available. The Pages workflow checks the encrypted campaign.bin against the matching Actions secret before publishing the locked page and public trailer. Changing the password requires repackaging the game and updating the secret. Older copies retain their original passwords. The standalone builder and the original reference game are public.
 
-The game keeps the layout in local storage and a first-party backup cookie named `greenwood_layout_v1`. The cookie contains piece types, positions and rotations. It expires after a year without a save or visit. Clear both cookies and site storage to remove saved progress. There is no account sync.
+The standalone builder keeps the layout in local storage and a first-party backup cookie named `greenwood_layout_v1`. The cookie contains piece types, positions and rotations. It expires after a year without a save or visit. Clear both cookies and site storage to remove saved progress. There is no account sync.
 
 ## Play locally
 

@@ -28,7 +28,7 @@ if (process.argv[2] === '--add-reader') {
   readers.push({id,box:wrap(k,readerKey(id))})
   writeFileSync('readers.json',JSON.stringify(readers,null,2)+'\n')
 } else if (process.argv[2] === '--pack') {
-  const html = readFileSync('../Castleforge-Greenwood.html')
+  const html = readFileSync(process.argv[3] || '../Castleforge-Greenwood.html')
   check(html)
   const salt = randomBytes(16), iv = randomBytes(12)
   const cipher = createCipheriv('aes-256-gcm',key(salt),iv)
