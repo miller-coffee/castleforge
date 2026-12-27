@@ -1,10 +1,28 @@
 # Castleforge
 
-## Living Realms
+## War of Crowns
 
 **[Play Castleforge on GitHub Pages](https://miller-coffee.github.io/castleforge/)** · Watch the trailer for free or enter your password to play Kira Miller’s 50-mission adventure.
 
 Ride into Greenwood Plains with a dragon egg and follow Merlin to the warming stones. All 50 campaign adventures share one world. Walk up to an arch to join a mission, defend the settlement you built and continue down the road with your party.
+
+### When Ironvale marches
+
+Greenwood is your capital. Five rival kingdoms hold the rest of the road, and they can take Greenwood too. Choose **Play campaign** and open **War** on the road. Hatch your egg to start the war clock, or choose **Raise banner now** for an immediate invasion on a fresh journey.
+
+1. **Prepare for the attack.** Ironvale takes 62 seconds to reach Greenwood. Open **Battle orders** to track the column, sabotage its supplies or send reinforcements.
+2. **Defend the banner.** Ride through the arch to the flag 23 metres north of the gate. Dismount to fight with **Strike**, **Guard**, **Roll** and **Bow**. Call your dragon after it hatches. At sea, steer toward the standard and use **Volley** within 22 metres.
+3. **Reclaim your home.** If the capital falls, the occupiers take supplies and block construction. Your buildings, villagers and campaign progress survive. Gather at the flag and choose **War → Rebellion** to raise volunteers for free, even if you have lost every province.
+
+Open **Territory map** to inspect all 50 provinces, station troops or launch a conquest from an adjacent holding. Your army fights on one front at a time. Rival kingdoms also fight each other. The war clock stops during missions, menus and dungeon visits. Select **Pause war** to explore at your own pace.
+
+Prefer to negotiate? In **Diplomacy**, offer a truce to stop an attack or deliver supplies to an envoy for 35 trust. At 30 trust, a ruler can sign an alliance and send 12 soldiers. Allies contribute up to 24 troops in total.
+
+### Meet the families and wild dragons
+
+- **People** lets you find villagers, meet relatives and read their memories. Start with Ivy Willow in Greenwood. Helping one person can change how their family feels about you.
+- **Magic** leads to Merlin’s academy. Trace constellations, learn spells and gather herbs for potions. In the wild dragon atlas, choose a trail to rescue or befriend a dragon.
+- **Breeding & hatchery** lets you pair two unrelated adult dragons. Their offspring inherit elemental traits, scale colours, wing shapes, horns and markings.
 
 ### Build your first settlement
 
